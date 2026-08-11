@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Reflex Movement Game — roll the dice, get moving, and collect stars!">
+  <title>🎲 Reflex Movement Game</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-dark: #1e1b4b;
+      --bg-mid: #312e81;
+      --cyan: #0891b2;
+      --cyan-light: #22d3ee;
+      --white: #ffffff;
+      --amber: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: white;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(34,211,238,.12), transparent 30%),
+        radial-gradient(circle at 80% 80%, rgba(124,58,237,.15), transparent 35%),
+        linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%);
+    }
+
+    button {
+      font-family: inherit;
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #67e8f9;
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: min(100% - 32px, 1024px);
+      margin: 0 auto;
+    }
+
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* HEADER */
+    header {
+      text-align: center;
+      padding: 28px 16px 18px;
+    }
+
+    h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2rem, 7vw, 3.8rem);
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -.04em;
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      color: rgba(255,255,255,.7);
+      font-size: clamp(.9rem, 2vw, 1.05rem);
+      font-weight: 500;
+    }
+
+    .how-to-btn {
+      margin-top: 12px;
+      color: #22d3ee;
+      background: transparent;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .how-to-btn:hover {
+      color: white;
+      background: rgba(255,255,255,.1);
+    }
+
+    /* DICE */
+    .dice-section {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .dice-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      margin-bottom: 26px;
+    }
+
+    .die-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .die-title {
+      color: rgba(255,255,255,.5);
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      font-weight: 700;
+    }
+
+    .dice-face {
+      width: 140px;
+      height: 140px;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 3.2rem;
+      color: #312e81;
+      background: linear-gradient(145deg, #fffdf7, #f0eeff);
+      box-shadow:
+        5px 5px 14px rgba(0,0,0,.25),
+        inset 0 2px 5px rgba(255,255,255,.7);
+      user-select: none;
+      transition: .3s;
+    }
+
+    .die-label {
+      height: 24px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: .95rem;
+      font-weight: 600;
+    }
+
+    .roll-btn {
+      color: white;
+      background: #0891b2;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1.15rem, 4vw, 1.55rem);
+      padding: 16px 42px;
+      border-radius: 18px;
+      box-shadow: 0 10px 25px rgba(8,145,178,.25);
+      animation: rollPulse 2s ease-in-out infinite;
+      transition: .2s;
+    }
+
+    .roll-btn:hover {
+      background: #0e7490;
+      transform: scale(1.05);
+    }
+
+    .roll-btn:disabled {
+      cursor: not-allowed;
+      opacity: .7;
+    }
+
+    /* EXERCISE CARD */
+    .exercise-section {
+      margin-bottom: 26px;
+    }
+
+    .exercise-card {
+      max-width: 672px;
+      margin: auto;
+      padding: 28px;
+      border-left: 6px solid;
+      border-radius: 18px;
+      background: rgba(255,255,255,.08);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 20px 45px rgba(0,0,0,.18);
+    }
+
+    .exercise-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .exercise-emoji {
+      font-size: 3rem;
+    }
+
+    .exercise-reflex {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.3rem, 4vw, 1.65rem);
+      font-weight: 700;
+    }
+
+    .exercise-badge {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: .7rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+    }
+
+    .exercise-name {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.2rem, 4vw, 1.5rem);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .exercise-desc {
+      color: rgba(255,255,255,.9);
+      line-height: 1.7;
+      font-size: .98rem;
+      margin-bottom: 20px;
+    }
+
+    .challenge-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,.14);
+      border-radius: 12px;
+      padding: 9px 14px;
+      margin-bottom: 20px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+    }
+
+    /* TIMER */
+    .timer-section {
+      margin-bottom: 20px;
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 9px;
+    }
+
+    .timer-btn {
+      color: white;
+      background: #10b981;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      padding: 11px 18px;
+      border-radius: 12px;
+      min-height: 44px;
+    }
+
+    .timer-btn:hover {
+      background: #059669;
+    }
+
+    .timer-btn.pause {
+      background: #f59e0b;
+    }
+
+    .timer-btn.pause:hover {
+      background: #d97706;
+    }
+
+    .timer-display {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.7rem, 5vw, 2.2rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-bar-track {
+      width: 100%;
+      height: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255,255,255,.1);
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg,#0891b2,#06b6d4,#22d3ee);
+      transition: width .3s linear;
+    }
+
+    /* ACTIONS */
+    .actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .action-btn {
+      flex: 1;
+      min-height: 48px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      color: white;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      transition: .2s;
+    }
+
+    .nice-btn {
+      background: #f59e0b;
+    }
+
+    .nice-btn:hover {
+      background: #d97706;
+      transform: translateY(-2px);
+    }
+
+    .again-btn {
+      background: rgba(255,255,255,.14);
+    }
+
+    .again-btn:hover {
+      background: rgba(255,255,255,.24);
+    }
+
+    /* SCORE */
+    .score-card {
+      max-width: 672px;
+      margin: auto;
+      padding: 22px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(255,255,255,.06);
+      backdrop-filter: blur(8px);
+    }
+
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 18px;
+    }
+
+    .score-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .score-stats {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+    }
+
+    .stars-number {
+      color: #fbbf24;
+    }
+
+    .done-number {
+      color: #34d399;
+    }
+
+    .stat-label {
+      color: rgba(255,255,255,.5);
+      font-size: .68rem;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+
+    .reset-btn {
+      width: 42px;
+      height: 42px;
+      color: rgba(255,255,255,.4);
+      background: transparent;
+      border-radius: 9px;
+      font-size: 1.2rem;
+    }
+
+    .reset-btn:hover {
+      color: white;
+      background: rgba(255,255,255,.1);
+    }
+
+    .stars-display {
+      min-height: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-bottom: 15px;
+    }
+
+    .star {
+      font-size: 1.25rem;
+    }
+
+    .reflex-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .reflex-chip {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .9rem;
+      transition: .3s;
+      cursor: default;
+    }
+
+    .done-chip {
+      transform: scale(1.08);
+      box-shadow: 0 0 10px rgba(255,255,255,.25);
+    }
+
+    .undone-chip {
+      opacity: .3;
+      filter: grayscale(.6);
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(14,12,40,.86);
+      backdrop-filter: blur(9px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(100%, 500px);
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px;
+      border-radius: 22px;
+      background: #252263;
+      border: 1px solid rgba(255,255,255,.1);
+      box-shadow: 0 25px 60px rgba(0,0,0,.4);
+      animation: slideUp .4s ease-out;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .modal h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.7rem;
+    }
+
+    .close-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: transparent;
+      color: white;
+      font-size: 1.5rem;
+    }
+
+    .close-btn:hover {
+      background: rgba(255,255,255,.1);
+    }
+
+    .instructions {
+      display: grid;
+      gap: 14px;
+    }
+
+    .instruction {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      color: rgba(255,255,255,.9);
+      line-height: 1.55;
+    }
+
+    .instruction-number {
+      flex: 0 0 32px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #0891b2;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .got-it-btn {
+      width: 100%;
+      margin-top: 22px;
+      padding: 13px;
+      border-radius: 12px;
+      color: white;
+      background: #0891b2;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .got-it-btn:hover {
+      background: #0e7490;
+    }
+
+    /* CONFETTI */
+    .confetti-piece {
+      position: fixed;
+      top: -20px;
+      z-index: 2000;
+      pointer-events: none;
+      animation-name: confettiDrop;
+      animation-timing-function: ease-in;
+      animation-fill-mode: forwards;
+    }
+
+    /* ANIMATIONS */
+    @keyframes rollPulse {
+      0%,100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(8,145,178,.45);
+      }
+      50% {
+        transform: scale(1.025);
+        box-shadow: 0 0 22px 7px rgba(8,145,178,.18);
+      }
+    }
+
+    @keyframes diceRoll {
+      0% { transform: rotateX(0) rotateY(0) scale(1); }
+      20% { transform: rotateX(180deg) rotateY(90deg) scale(1.15); }
+      40% { transform: rotateX(360deg) rotateY(180deg) scale(.9); }
+      60% { transform: rotateX(540deg) rotateY(360deg) scale(1.1); }
+      80% { transform: rotateX(720deg) rotateY(540deg) scale(.95); }
+      100% { transform: rotateX(1080deg) rotateY(720deg) scale(1); }
+    }
+
+    .dice-rolling {
+      animation: diceRoll 1.2s cubic-bezier(.25,.1,.25,1);
+    }
+
+    @keyframes bounceIn {
+      0% { transform: scale(.3); opacity: 0; }
+      50% { transform: scale(1.05); opacity: 1; }
+      70% { transform: scale(.96); }
+      100% { transform: scale(1); }
+    }
+
+    .bounce-in {
+      animation: bounceIn .55s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0) rotate(0); }
+      20% { transform: translateX(-5px) rotate(-3deg); }
+      40% { transform: translateX(5px) rotate(3deg); }
+      60% { transform: translateX(-4px) rotate(-2deg); }
+      80% { transform: translateX(4px) rotate(2deg); }
+    }
+
+    .shake {
+      animation: shake .5s ease-in-out;
+    }
+
+    @keyframes starPop {
+      0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+      60% { transform: scale(1.3) rotate(10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); opacity: 1; }
+    }
+
+    .star-pop {
+      animation: starPop .5s cubic-bezier(.34,1.56,.64,1);
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(35px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes timerPulse {
+      0%,100% {
+        text-shadow: 0 0 0 transparent;
+      }
+      50% {
+        text-shadow: 0 0 15px rgba(239,68,68,.8);
+      }
+    }
+
+    .timer-pulse {
+      animation: timerPulse 1s infinite;
+      color: #ef4444 !important;
+    }
+
+    @keyframes flash {
+      0%,100% { background-color: transparent; }
+      30% { background-color: rgba(251,191,36,.14); }
+      60% { background-color: transparent; }
+    }
+
+    .celebrate-flash {
+      animation: flash .8s ease-out;
+    }
+
+    @keyframes confettiDrop {
+      from {
+        transform: translateY(-20px) rotate(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    footer {
+      text-align: center;
+      padding: 30px 16px;
+      color: rgba(255,255,255,.3);
+      font-size: .72rem;
+    }
+
+    /* MOBILE */
+    @media (max-width: 650px) {
+      .container {
+        width: min(100% - 22px, 672px);
+      }
+
+      header {
+        padding-top: 22px;
+      }
+
+      .dice-row {
+        gap: 18px;
+      }
+
+      .dice-face {
+        width: 115px;
+        height: 115px;
+        border-radius: 18px;
+        font-size: 2.6rem;
+      }
+
+      .exercise-card {
+        padding: 21px;
+      }
+
+      .score-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .score-stats {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .dice-row {
+        gap: 10px;
+      }
+
+      .dice-face {
+        width: 100px;
+        height: 100px;
+        font-size: 2.25rem;
+      }
+
+      .roll-btn {
+        width: 100%;
+        padding-left: 20px;
+        padding-right: 20px;
+      }
+
+      .timer-controls {
+        flex-wrap: wrap;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HOW TO PLAY MODAL -->
+  <div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">🎮 How to Play</h2>
+        <button class="close-btn" id="closeModal" aria-label="Close instructions">×</button>
+      </div>
+
+      <div class="instructions">
+        <div class="instruction">
+          <span class="instruction-number">1</span>
+          <p>Press the big <strong>“Roll the Dice!”</strong> button to roll both dice.</p>
+        </div>
+
+        <div class="instruction">
+          <span class="instruction-number">2</span>
+          <p>The <strong>Reflex Die</strong> picks a reflex category, while the <strong>Challenge Die</strong> sets your reps or time.</p>
+        </div>
+
+        <div class="instruction">
+          <span class="instruction-number">3</span>
+          <p>Read the exercise instructions and do the movement at a comfortable pace.</p>
+        </div>
+
+        <div class="instruction">
+          <span class="instruction-number">4</span>
+          <p>Use the built-in timer when your challenge has a time goal.</p>
+        </div>
+
+        <div class="instruction">
+          <span class="instruction-number">5</span>
+          <p>Press <strong>⭐ Nice Work!</strong> when you're finished to collect a star. Try to complete all 12 reflex categories!</p>
+        </div>
+      </div>
+
+      <button class="got-it-btn" id="gotIt">Got It! Let's Play! 🎲</button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="container">
+      <h1>🎲 Reflex Movement Game</h1>
+      <p class="subtitle">Roll the dice and get moving!</p>
+
+      <button class="how-to-btn" id="howToPlay">
+        ❓ How to Play
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- DICE -->
+    <section class="dice-section" aria-label="Dice">
+
+      <div class="dice-row">
+
+        <div class="die-column">
+          <span class="die-title">Reflex Die</span>
+
+          <div class="dice-face" id="reflexDie">
+            <span id="reflexValue">?</span>
+          </div>
+
+          <span class="die-label" id="reflexLabel">—</span>
+        </div>
+
+        <div class="die-column">
+          <span class="die-title">Challenge Die</span>
+
+          <div class="dice-face" id="challengeDie">
+            <span id="challengeValue">?</span>
+          </div>
+
+          <span class="die-label" id="challengeLabel">—</span>
+        </div>
+
+      </div>
+
+      <button class="roll-btn" id="rollButton">
+        🎲 ROLL THE DICE!
+      </button>
+
+    </section>
+
+    <!-- EXERCISE -->
+    <section class="exercise-section hidden" id="exerciseSection">
+
+      <div class="exercise-card" id="exerciseCard">
+
+        <div class="exercise-header">
+          <div class="exercise-emoji" id="exerciseEmoji"></div>
+
+          <div>
+            <div class="exercise-reflex" id="exerciseReflex"></div>
+            <span class="exercise-badge" id="exerciseBadge"></span>
+          </div>
+        </div>
+
+        <h2 class="exercise-name" id="exerciseName"></h2>
+
+        <p class="exercise-desc" id="exerciseDescription"></p>
+
+        <div class="challenge-badge">
+          🔥 <span id="challengeText"></span>
+        </div>
+
+        <!-- TIMER -->
+        <div class="timer-section">
+          <div class="timer-controls">
+            <button class="timer-btn" id="timerButton">
+              ▶️ Start Timer
+            </button>
+
+            <span class="timer-display" id="timerDisplay">0:00</span>
+          </div>
+
+          <div class="timer-bar-track">
+            <div class="timer-bar" id="timerBar"></div>
+          </div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="actions">
+          <button class="action-btn nice-btn" id="niceWork">
+            ⭐ Nice Work!
+          </button>
+
+          <button class="action-btn again-btn" id="rollAgain">
+            🎲 Roll Again
+          </button>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- SCORE -->
+    <section class="score-card" id="scoreCard">
+
+      <div class="score-header">
+
+        <div class="score-title">
+          🏆 Today's Progress
+        </div>
+
+        <div class="score-stats">
+
+          <div class="stat">
+            <div class="stat-number stars-number" id="starCount">0</div>
+            <div class="stat-label">Stars</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-number done-number" id="exerciseCount">0</div>
+            <div class="stat-label">Done</div>
+          </div>
+
+          <button class="reset-btn" id="resetButton" title="Reset today's score" aria-label="Reset today's score">
+            ↻
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="stars-display" id="starsDisplay"></div>
+
+      <div class="reflex-chips" id="reflexChips"></div>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Move, play, and celebrate your progress! 🎉</p>
+  </footer>
+
+  <script>
+    /* =========================================================
+       REFLEX MOVEMENT GAME
+       Self-contained version
+       ========================================================= */
+
+    const REFLEXES = [
+      {
+        name: "MORO",
+        emoji: "🌟",
+        color: "#ef4444",
+        exercises: [
+          {
+            name: "Starfish Stretch",
+            desc: "Stand tall, slowly open your arms wide like a starfish. Hold for 5 seconds, then slowly bring them back in. Breathe in as you open and out as you close!"
+          },
+          {
+            name: "Snow Angel Breathing",
+            desc: "Lie on your back. Slowly move your arms up overhead and back down like a snow angel. Move gently with your breath!"
+          },
+          {
+            name: "Hug & Release",
+            desc: "Cross your arms over your chest in a big hug, squeeze gently, then slowly open your arms wide. Notice the difference!"
+          },
+          {
+            name: "Big Squeeze Walk",
+            desc: "Cross your arms over your chest and walk slowly across the room. Then open your arms wide and walk back."
+          },
+          {
+            name: "Balloon Breathing",
+            desc: "Breathe in and let your arms float up slowly. Breathe out and let them float down. Imagine you are a balloon!"
+          },
+          {
+            name: "Superhero Pose",
+            desc: "Slowly raise both arms overhead into a V shape. Hold briefly, then slowly lower them while staying in control."
+          }
+        ]
+      },
+
+      {
+        name: "ATNR",
+        emoji: "🔄",
+        color: "#0891b2",
+        exercises: [
+          {
+            name: "Windmill",
+            desc: "Stand with your feet shoulder-width apart. Reach one arm down toward the opposite foot, then alternate sides slowly."
+          },
+          {
+            name: "Head & Hand Opposites",
+            desc: "Turn your head right while reaching your left hand forward. Hold for 3 seconds, then switch sides."
+          },
+          {
+            name: "Cross Crawl March",
+            desc: "March in place, bringing your right elbow toward your left knee, then your left elbow toward your right knee. Go slowly and steadily."
+          },
+          {
+            name: "Midline Drawing",
+            desc: "Clasp your hands together and slowly draw a giant figure eight in the air in front of you."
+          },
+          {
+            name: "Creeping Crawl",
+            desc: "Get on your hands and knees and crawl forward slowly, coordinating opposite hand and knee movements."
+          },
+          {
+            name: "Wall Push & Turn",
+            desc: "Place both hands on a wall and gently push. Slowly turn your head left and right while keeping your hands still."
+          }
+        ]
+      },
+
+      {
+        name: "STNR",
+        emoji: "🐱",
+        color: "#d97706",
+        exercises: [
+          {
+            name: "Cat-Cow Stretch",
+            desc: "On hands and knees, arch your back up like a cat, then gently dip your belly down like a cow. Move slowly."
+          },
+          {
+            name: "Rocking Horse",
+            desc: "Sit back toward your heels, then rock forward onto your hands and knees. Continue gently back and forth."
+          },
+          {
+            name: "Puppy Bow",
+            desc: "Start on hands and knees. Lower your chest toward the floor while keeping your hips up, then return to the starting position."
+          },
+          {
+            name: "Slow Creep",
+            desc: "Crawl forward on hands and knees, moving opposite arm and leg very slowly."
+          },
+          {
+            name: "Chin to Chest, Look Up",
+            desc: "While seated, slowly lower your chin toward your chest, then slowly lift your head to look upward."
+          },
+          {
+            name: "Seated Row",
+            desc: "Sit with your legs out and arms forward. Pull your arms back as if rowing a boat while sitting tall."
+          }
+        ]
+      },
+
+      {
+        name: "TLR",
+        emoji: "⚖️",
+        color: "#7c3aed",
+        exercises: [
+          {
+            name: "Slow Rolling Log",
+            desc: "Lie on your back with your arms at your sides. Slowly roll onto your tummy, then slowly roll back. Keep your arms straight."
+          },
+          {
+            name: "Superman Hold",
+            desc: "Lie on your tummy and gently lift your arms, chest, and legs. Hold briefly while breathing comfortably."
+          },
+          {
+            name: "Rocking on Tummy",
+            desc: "Lie on your tummy and prop yourself on your forearms. Rock gently forward and back while keeping your head comfortable."
+          },
+          {
+            name: "Balance Stand",
+            desc: "Stand on one foot with your head level. Hold for up to 10 seconds, then switch sides."
+          },
+          {
+            name: "Prone Reach",
+            desc: "Lie on your tummy and slowly reach both arms forward. Hold briefly, then pull them back like swimming."
+          },
+          {
+            name: "Head Level Walk",
+            desc: "Walk across the room while balancing a light object such as a beanbag on your head. Keep your head level."
+          }
+        ]
+      },
+
+      {
+        name: "SPINAL GALANT",
+        emoji: "🌊",
+        color: "#0e7490",
+        exercises: [
+          {
+            name: "Hip Sway",
+            desc: "Stand with feet hip-width apart and hands on hips. Slowly sway your hips from side to side like a pendulum."
+          },
+          {
+            name: "Sand Angel",
+            desc: "Lie on your tummy and slowly move one leg out to the side and back. Alternate sides."
+          },
+          {
+            name: "Belly Balance",
+            desc: "Lie on your tummy over a rolled blanket or towel. Slowly lift one leg at a time while keeping your hips level."
+          },
+          {
+            name: "Standing Side Bends",
+            desc: "Stand tall and slowly slide one hand down your leg toward your knee. Return to center and switch sides."
+          },
+          {
+            name: "Caterpillar Creep",
+            desc: "Lying on your tummy, gently inch forward using controlled body movements."
+          },
+          {
+            name: "Hip Circles",
+            desc: "Stand with hands on hips and make slow, large circles with your hips. Try 5 in each direction."
+          }
+        ]
+      },
+
+      {
+        name: "PALMAR GRASP",
+        emoji: "✋",
+        color: "#059669",
+        exercises: [
+          {
+            name: "Play-Doh Squeeze",
+            desc: "Squeeze a soft ball of putty or play-doh. Hold for 5 seconds, then completely relax your hand."
+          },
+          {
+            name: "Finger Tapping",
+            desc: "Touch each finger to your thumb one at a time, then reverse the pattern. Go slowly."
+          },
+          {
+            name: "Towel Scrunching",
+            desc: "Place a towel on the floor and scrunch it toward you using your toes. Then spread it back out."
+          },
+          {
+            name: "Pinch & Pull",
+            desc: "Make a gentle pinching motion between your thumb and each finger one at a time."
+          },
+          {
+            name: "Hand Open Wide",
+            desc: "Spread all your fingers as wide as possible and hold for 5 seconds. Make a gentle fist and hold for 5 seconds."
+          },
+          {
+            name: "Finger Push-Ups",
+            desc: "Place your fingertips on a desk or other stable surface and gently press down. Hold for 5 seconds."
+          }
+        ]
+      },
+
+      {
+        name: "PLANTAR",
+        emoji: "🦶",
+        color: "#db2777",
+        exercises: [
+          {
+            name: "Toe Spreading",
+            desc: "If comfortable, remove your shoes. Spread your toes apart as wide as you can, hold for 5 seconds, then relax."
+          },
+          {
+            name: "Towel Toe Scrunch",
+            desc: "Place a small towel on the floor and gently scrunch it using your toes."
+          },
+          {
+            name: "Marble Pick-Up",
+            desc: "Imagine picking up small marbles from the floor using only your toes and dropping them into a cup."
+          },
+          {
+            name: "Heel-Toe Walk",
+            desc: "Walk slowly heel-to-toe in a straight line, like you are walking along a balance beam."
+          },
+          {
+            name: "Foot Rock",
+            desc: "While seated, gently rock your foot from heel to toe and back. Notice the movement through your whole foot."
+          },
+          {
+            name: "Toe Writing",
+            desc: "Imagine writing your name in the air using your big toe. Make the letters as large as you comfortably can."
+          }
+        ]
+      },
+
+      {
+        name: "ROOTING",
+        emoji: "🌱",
+        color: "#ea580c",
+        exercises: [
+          {
+            name: "Cheek Tap",
+            desc: "Using a fingertip, gently tap each cheek several times. Notice the sensation."
+          },
+          {
+            name: "Face Massage",
+            desc: "Gently press and release your fingertips around your cheeks, jaw, and forehead."
+          },
+          {
+            name: "Jaw Circles",
+            desc: "Open your mouth slightly and move your jaw in slow, comfortable circles. Try both directions."
+          },
+          {
+            name: "Chewing Gum Slow",
+            desc: "Mime chewing slowly and deliberately, exaggerating the movement of your jaw."
+          },
+          {
+            name: "Lip Press",
+            desc: "Press your lips together gently, hold for 3 seconds, then relax. Repeat slowly."
+          },
+          {
+            name: "Cheek Puff",
+            desc: "Puff air into one cheek, hold, move the air to the other cheek, then release."
+          }
+        ]
+      },
+
+      {
+        name: "SUCKING",
+        emoji: "💨",
+        color: "#e11d48",
+        exercises: [
+          {
+            name: "Straw Breathing",
+            desc: "Breathe in gently through your nose and breathe out slowly through your lips as if blowing through a straw."
+          },
+          {
+            name: "Lip Strength Press",
+            desc: "Press your lips together gently, slowly count to 5, and relax."
+          },
+          {
+            name: "Bubble Blowing Breaths",
+            desc: "Take a comfortable breath in, then breathe out slowly as if you are blowing the biggest bubble."
+          },
+          {
+            name: "Tongue Clicks",
+            desc: "Make slow, gentle clicking sounds with your tongue. Stop if anything feels uncomfortable."
+          },
+          {
+            name: "Hum & Feel",
+            desc: "Hum a comfortable note and notice the vibration around your lips and face."
+          },
+          {
+            name: "Blow the Cotton Ball",
+            desc: "Imagine blowing a cotton ball across a table using a slow, steady breath."
+          }
+        ]
+      },
+
+      {
+        name: "LANDAU",
+        emoji: "🦅",
+        color: "#4f46e5",
+        exercises: [
+          {
+            name: "Superman Holds",
+            desc: "Lie on your tummy and gently lift your head, arms, and legs. Hold briefly and breathe comfortably."
+          },
+          {
+            name: "Bird Dog",
+            desc: "On hands and knees, lift your right arm and left leg together. Hold briefly, then switch sides."
+          },
+          {
+            name: "Back Extension",
+            desc: "Lie on your tummy with hands near your shoulders. Gently lift your chest while looking forward."
+          },
+          {
+            name: "Flying Pose",
+            desc: "Stand on one leg and gently tip forward with your arms extended like airplane wings. Switch sides."
+          },
+          {
+            name: "Prone Swimming",
+            desc: "Lie on your tummy and alternate lifting one arm and then the other like a slow swimming stroke."
+          },
+          {
+            name: "Donkey Kicks",
+            desc: "On hands and knees, extend one leg straight back, hold briefly, then switch legs."
+          }
+        ]
+      },
+
+      {
+        name: "AMPHIBIAN",
+        emoji: "🐸",
+        color: "#65a30d",
+        exercises: [
+          {
+            name: "Frog Jumps",
+            desc: "Squat comfortably and, if appropriate for you, make a small forward jump before returning to a squat. Ribbit!"
+          },
+          {
+            name: "Belly Crawl",
+            desc: "Lie on your tummy and gently crawl forward using your arms and legs."
+          },
+          {
+            name: "Alternating Leg Lifts",
+            desc: "Lying on your tummy, slowly lift one bent leg at a time like a gentle frog kick."
+          },
+          {
+            name: "Side-to-Side Roll",
+            desc: "Lie on your back and let your knees gently fall from side to side like windshield wipers."
+          },
+          {
+            name: "Hip Flexor Stretch",
+            desc: "Kneel in a comfortable lunge position and gently move your hips forward. Switch sides."
+          },
+          {
+            name: "Crab Walk",
+            desc: "Sit on the floor, place your hands behind you, lift your hips if comfortable, and move sideways like a crab."
+          }
+        ]
+      },
+
+      {
+        name: "FEAR PARALYSIS",
+        emoji: "🛡️",
+        color: "#475569",
+        exercises: [
+          {
+            name: "Cocoon & Emerge",
+            desc: "Curl into a comfortable small shape, hold for 5 seconds, then slowly stretch out."
+          },
+          {
+            name: "Slow Breath In Safety",
+            desc: "Take 4 comfortable slow breaths. Try breathing in for 4 counts and out for 4 counts."
+          },
+          {
+            name: "Grounding Stamp",
+            desc: "Stand with feet hip-width apart and gently press or stamp each foot into the floor while noticing the sensation."
+          },
+          {
+            name: "Tension & Release",
+            desc: "Gently tense your muscles for a few seconds, then relax completely. Keep the effort comfortable."
+          },
+          {
+            name: "Safe Space Walk",
+            desc: "Walk slowly around your space and notice things you can see, hear, and touch."
+          },
+          {
+            name: "Gentle Self-Hug",
+            desc: "Cross your arms over your chest and gently alternate tapping or patting each shoulder."
+          }
+        ]
+      }
+    ];
+
+    const CHALLENGES = [
+      {
+        roll: 1,
+        text: "5 reps / 10 seconds",
+        seconds: 10,
+        label: "Easy Peasy"
+      },
+      {
+        roll: 2,
+        text: "8 reps / 15 seconds",
+        seconds: 15,
+        label: "Getting Warmer"
+      },
+      {
+        roll: 3,
+        text: "10 reps / 20 seconds",
+        seconds: 20,
+        label: "Nice Effort"
+      },
+      {
+        roll: 4,
+        text: "12 reps / 25 seconds",
+        seconds: 25,
+        label: "Strong Work"
+      },
+      {
+        roll: 5,
+        text: "15 reps / 30 seconds",
+        seconds: 30,
+        label: "Super Star"
+      },
+      {
+        roll: 6,
+        text: "CHALLENGE! 20 reps / 45 seconds",
+        seconds: 45,
+        label: "🔥 CHALLENGE!"
+      }
+    ];
+
+    /* =========================================================
+       STATE
+       ========================================================= */
+
+    const state = {
+      stars: 0,
+      exercisesDone: 0,
+      completedReflexes: new Set(),
+      lastReflexIndex: -1,
+      currentReflex: null,
+      currentExercise: null,
+      currentChallenge: null,
+
+      timerInterval: null,
+      timerRunning: false,
+      timerRemaining: 0,
+      timerTotal: 0,
+
+      isRolling: false
+    };
+
+    /* =========================================================
+       DOM
+       ========================================================= */
+
+    const $ = id => document.getElementById(id);
+
+    const elements = {
+      modal: $("modal"),
+      howToPlay: $("howToPlay"),
+      closeModal: $("closeModal"),
+      gotIt: $("gotIt"),
+
+      rollButton: $("rollButton"),
+      rollAgain: $("rollAgain"),
+
+      reflexDie: $("reflexDie"),
+      challengeDie: $("challengeDie"),
+      reflexValue: $("reflexValue"),
+      challengeValue: $("challengeValue"),
+      reflexLabel: $("reflexLabel"),
+      challengeLabel: $("challengeLabel"),
+
+      exerciseSection: $("exerciseSection"),
+      exerciseCard: $("exerciseCard"),
+      exerciseEmoji: $("exerciseEmoji"),
+      exerciseReflex: $("exerciseReflex"),
+      exerciseBadge: $("exerciseBadge"),
+      exerciseName: $("exerciseName"),
+      exerciseDescription: $("exerciseDescription"),
+      challengeText: $("challengeText"),
+
+      timerButton: $("timerButton"),
+      timerDisplay: $("timerDisplay"),
+      timerBar: $("timerBar"),
+
+      niceWork: $("niceWork"),
+
+      starCount: $("starCount"),
+      exerciseCount: $("exerciseCount"),
+      starsDisplay: $("starsDisplay"),
+      reflexChips: $("reflexChips"),
+      resetButton: $("resetButton"),
+      scoreCard: $("scoreCard")
+    };
+
+    /* =========================================================
+       LOCAL STORAGE
+       ========================================================= */
+
+    const STORAGE_KEY = "reflexMovementGame";
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+
+        if (!saved) return;
+
+        const data = JSON.parse(saved);
+
+        if (data.date !== new Date().toDateString()) {
+          return;
+        }
+
+        state.stars = Number(data.stars) || 0;
+        state.exercisesDone = Number(data.exercisesDone) || 0;
+        state.completedReflexes = new Set(
+          Array.isArray(data.completedReflexes)
+            ? data.completedReflexes
+            : []
+        );
+
+      } catch (error) {
+        console.warn("Could not load saved game state.", error);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            stars: state.stars,
+            exercisesDone: state.exercisesDone,
+            completedReflexes: [...state.completedReflexes],
+            date: new Date().toDateString()
+          })
+        );
+      } catch (error) {
+        console.warn("Could not save game state.", error);
+      }
+    }
+
+    /* =========================================================
+       SCORE
+       ========================================================= */
+
+    function updateScoreDisplay(animateLastStar = false) {
+      elements.starCount.textContent = state.stars;
+      elements.exerciseCount.textContent = state.exercisesDone;
+
+      elements.starsDisplay.innerHTML = "";
+
+      for (let i = 0; i < state.stars; i++) {
+        const star = document.createElement("span");
+        star.className = "star";
+
+        if (animateLastStar && i === state.stars - 1) {
+          star.classList.add("star-pop");
+        }
+
+        star.textContent = "⭐";
+        elements.starsDisplay.appendChild(star);
+      }
+
+      elements.reflexChips.innerHTML = "";
+
+      REFLEXES.forEach((reflex, index) => {
+        const chip = document.createElement("div");
+
+        const complete = state.completedReflexes.has(index);
+
+        chip.className =
+          "reflex-chip " +
+          (complete ? "done-chip" : "undone-chip");
+
+        chip.style.backgroundColor = complete
+          ? reflex.color
+          : `${reflex.color}40`;
+
+        chip.textContent = reflex.emoji;
+        chip.title = reflex.name;
+
+        elements.reflexChips.appendChild(chip);
+      });
+
+      saveState();
+    }
+
+    /* =========================================================
+       CONFETTI
+       ========================================================= */
+
+    function launchConfetti(amount = 60) {
+      const colors = [
+        "#ef4444",
+        "#0891b2",
+        "#d97706",
+        "#7c3aed",
+        "#059669",
+        "#db2777",
+        "#ea580c",
+        "#e11d48",
+        "#4f46e5",
+        "#65a30d",
+        "#fbbf24",
+        "#22d3ee"
+      ];
+
+      for (let i = 0; i < amount; i++) {
+        const piece = document.createElement("div");
+
+        piece.className = "confetti-piece";
+
+        const size = 6 + Math.random() * 8;
+        const duration = 1.5 + Math.random() * 2;
+        const delay = Math.random() * .6;
+        const circle = Math.random() > .5;
+
+        piece.style.left = `${Math.random() * 100}%`;
+        piece.style.width = `${size}px`;
+        piece.style.height = circle
+          ? `${size}px`
+          : `${size * .6}px`;
+
+        piece.style.backgroundColor =
+          colors[Math.floor(Math.random() * colors.length)];
+
+        piece.style.borderRadius = circle ? "50%" : "2px";
+
+        piece.style.animationDuration = `${duration}s`;
+        piece.style.animationDelay = `${delay}s`;
+
+        document.body.appendChild(piece);
+
+        setTimeout(() => piece.remove(), (duration + delay) * 1000 + 200);
+      }
+    }
+
+    /* =========================================================
+       DICE
+       ========================================================= */
+
+    function rollDice() {
+      if (state.isRolling) return;
+
+      state.isRolling = true;
+
+      stopTimer();
+
+      elements.rollButton.disabled = true;
+      elements.rollButton.classList.remove("roll-btn");
+      elements.rollButton.classList.add("shake");
+
+      elements.exerciseSection.classList.add("hidden");
+
+      elements.reflexDie.classList.add("dice-rolling");
+      elements.challengeDie.classList.add("dice-rolling");
+
+      let cycles = 0;
+
+      const cycleInterval = setInterval(() => {
+        elements.reflexValue.textContent =
+          Math.floor(Math.random() * 12) + 1;
+
+        elements.challengeValue.textContent =
+          Math.floor(Math.random() * 6) + 1;
+
+        cycles++;
+
+        if (cycles >= 20) {
+          clearInterval(cycleInterval);
+        }
+      }, 60);
+
+      setTimeout(() => {
+        clearInterval(cycleInterval);
+
+        elements.reflexDie.classList.remove("dice-rolling");
+        elements.challengeDie.classList.remove("dice-rolling");
+
+        elements.rollButton.classList.remove("shake");
+        elements.rollButton.classList.add("roll-btn");
+
+        let reflexIndex =
+          Math.floor(Math.random() * REFLEXES.length);
+
+        /* Try not to repeat the same reflex twice in a row. */
+        if (
+          reflexIndex === state.lastReflexIndex &&
+          REFLEXES.length > 1
+        ) {
+          reflexIndex =
+            (reflexIndex + 1 + Math.floor(
+              Math.random() * (REFLEXES.length - 1)
+            )) % REFLEXES.length;
+        }
+
+        state.lastReflexIndex = reflexIndex;
+
+        const challengeIndex =
+          Math.floor(Math.random() * CHALLENGES.length);
+
+        const reflex = REFLEXES[reflexIndex];
+
+        const exerciseIndex =
+          Math.floor(Math.random() * reflex.exercises.length);
+
+        const exercise = reflex.exercises[exerciseIndex];
+
+        const challenge = CHALLENGES[challengeIndex];
+
+        state.currentReflex = reflexIndex;
+        state.currentExercise = exerciseIndex;
+        state.currentChallenge = challengeIndex;
+
+        elements.reflexValue.textContent = reflexIndex + 1;
+        elements.challengeValue.textContent = challengeIndex + 1;
+
+        elements.reflexDie.style.boxShadow = `
+          5px 5px 14px rgba(0,0,0,.25),
+          inset 0 2px 5px rgba(255,255,255,.7),
+          0 0 25px ${reflex.color}55
+        `;
+
+        elements.reflexLabel.textContent =
+          `${reflex.emoji} ${reflex.name}`;
+
+        elements.reflexLabel.style.color = reflex.color;
+
+        elements.challengeLabel.textContent =
+          challenge.label;
+
+        launchConfetti(35);
+
+        showExerciseCard(
+          reflex,
+          exercise,
+          challenge
+        );
+
+        state.isRolling = false;
+        elements.rollButton.disabled = false;
+
+      }, 1200);
+    }
+
+    /* =========================================================
+       EXERCISE CARD
+       ========================================================= */
+
+    function showExerciseCard(reflex, exercise, challenge) {
+      elements.exerciseCard.style.borderLeftColor =
+        reflex.color;
+
+      elements.exerciseCard.style.background = `
+        linear-gradient(
+          135deg,
+          ${reflex.color}22,
+          ${reflex.color}08
+        )
+      `;
+
+      elements.exerciseEmoji.textContent =
+        reflex.emoji;
+
+      elements.exerciseReflex.textContent =
+        `${reflex.name} Reflex`;
+
+      elements.exerciseReflex.style.color =
+        reflex.color;
+
+      elements.exerciseBadge.textContent =
+        reflex.name;
+
+      elements.exerciseBadge.style.backgroundColor =
+        `${reflex.color}30`;
+
+      elements.exerciseBadge.style.color =
+        reflex.color;
+
+      elements.exerciseName.textContent =
+        exercise.name;
+
+      elements.exerciseDescription.textContent =
+        exercise.desc;
+
+      elements.challengeText.textContent =
+        challenge.text;
+
+      resetTimer(challenge.seconds);
+
+      elements.exerciseSection.classList.remove("hidden");
+
+      elements.exerciseCard.classList.remove("bounce-in");
+
+      /* Restart animation */
+      void elements.exerciseCard.offsetWidth;
+
+      elements.exerciseCard.classList.add("bounce-in");
+
+      setTimeout(() => {
+        elements.exerciseSection.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+      }, 100);
+    }
+
+    /* =========================================================
+       TIMER
+       ========================================================= */
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+
+      return `${mins}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function resetTimer(seconds) {
+      stopTimer();
+
+      state.timerRemaining = seconds;
+      state.timerTotal = seconds;
+
+      elements.timerDisplay.textContent =
+        formatTime(seconds);
+
+      elements.timerDisplay.classList.remove(
+        "timer-pulse"
+      );
+
+      elements.timerDisplay.style.color = "";
+
+      elements.timerBar.style.width = "0%";
+
+      elements.timerButton.textContent =
+        "▶️ Start Timer";
+
+      elements.timerButton.classList.remove("pause");
+      elements.timerButton.disabled = false;
+    }
+
+    function startTimer() {
+      if (
+        state.timerRunning ||
+        state.currentChallenge === null
+      ) {
+        return;
+      }
+
+      if (state.timerRemaining <= 0) {
+        resetTimer(
+          CHALLENGES[state.currentChallenge].seconds
+        );
+      }
+
+      state.timerRunning = true;
+
+      elements.timerButton.textContent =
+        "⏸ Pause";
+
+      elements.timerButton.classList.add("pause");
+
+      state.timerInterval = setInterval(() => {
+        state.timerRemaining--;
+
+        updateTimerDisplay();
+
+        if (state.timerRemaining <= 5 &&
+            state.timerRemaining > 0) {
+          elements.timerDisplay.classList.add(
+            "timer-pulse"
+          );
+        }
+
+        if (state.timerRemaining <= 0) {
+          finishTimer();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      elements.timerDisplay.textContent =
+        formatTime(Math.max(0, state.timerRemaining));
+
+      const completed =
+        state.timerTotal - state.timerRemaining;
+
+      const percentage =
+        state.timerTotal > 0
+          ? (completed / state.timerTotal) * 100
+          : 100;
+
+      elements.timerBar.style.width =
+        `${Math.min(100, Math.max(0, percentage))}%`;
+    }
+
+    function pauseTimer() {
+      if (!state.timerRunning) return;
+
+      clearInterval(state.timerInterval);
+
+      state.timerInterval = null;
+      state.timerRunning = false;
+
+      elements.timerButton.textContent =
+        "▶️ Resume";
+
+      elements.timerButton.classList.remove("pause");
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+      }
+
+      state.timerInterval = null;
+      state.timerRunning = false;
+    }
+
+    function finishTimer() {
+      stopTimer();
+
+      state.timerRemaining = 0;
+
+      elements.timerDisplay.textContent =
+        "✅ Done!";
+
+      elements.timerDisplay.classList.remove(
+        "timer-pulse"
+      );
+
+      elements.timerDisplay.style.color =
+        "#22c55e";
+
+      elements.timerBar.style.width = "100%";
+
+      elements.timerButton.textContent =
+        "✅ Complete!";
+
+      elements.timerButton.classList.remove("pause");
+      elements.timerButton.disabled = true;
+
+      elements.exerciseCard.classList.add(
+        "celebrate-flash"
+      );
+
+      setTimeout(() => {
+        elements.exerciseCard.classList.remove(
+          "celebrate-flash"
+        );
+      }, 800);
+
+      launchConfetti(20);
+    }
+
+    /* =========================================================
+       NICE WORK
+       ========================================================= */
+
+    function niceWork() {
+      if (state.currentReflex === null) {
+        return;
+      }
+
+      state.stars++;
+      state.exercisesDone++;
+
+      state.completedReflexes.add(
+        state.currentReflex
+      );
+
+      updateScoreDisplay(true);
+
+      launchConfetti(55);
+
+      if (state.completedReflexes.size === REFLEXES.length) {
+        setTimeout(() => {
+          launchConfetti(100);
+        }, 500);
+      }
+
+      elements.scoreCard.classList.add(
+        "celebrate-flash"
+      );
+
+      setTimeout(() => {
+        elements.scoreCard.classList.remove(
+          "celebrate-flash"
+        );
+      }, 800);
+
+      setTimeout(() => {
+        elements.scoreCard.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+      }, 250);
+    }
+
+    /* =========================================================
+       RESET
+       ========================================================= */
+
+    function resetScore() {
+      const confirmed = confirm(
+        "Reset all stars and progress for today?"
+      );
+
+      if (!confirmed) return;
+
+      state.stars = 0;
+      state.exercisesDone = 0;
+      state.completedReflexes.clear();
+
+      updateScoreDisplay();
+
+      elements.exerciseSection.classList.add("hidden");
+    }
+
+    /* =========================================================
+       MODAL
+       ========================================================= */
+
+    function openModal() {
+      elements.modal.classList.add("open");
+      document.body.style.overflow = "hidden";
+
+      setTimeout(() => {
+        elements.closeModal.focus();
+      }, 50);
+    }
+
+    function closeModal() {
+      elements.modal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    /* =========================================================
+       EVENT LISTENERS
+       ========================================================= */
+
+    elements.rollButton.addEventListener(
+      "click",
+      rollDice
+    );
+
+    elements.rollAgain.addEventListener(
+      "click",
+      rollDice
+    );
+
+    elements.niceWork.addEventListener(
+      "click",
+      niceWork
+    );
+
+    elements.timerButton.addEventListener(
+      "click",
+      () => {
+        if (state.timerRunning) {
+          pauseTimer();
+        } else {
+          startTimer();
+        }
+      }
+    );
+
+    elements.resetButton.addEventListener(
+      "click",
+      resetScore
+    );
+
+    elements.howToPlay.addEventListener(
+      "click",
+      openModal
+    );
+
+    elements.closeModal.addEventListener(
+      "click",
+      closeModal
+    );
+
+    elements.gotIt.addEventListener(
+      "click",
+      closeModal
+    );
+
+    elements.modal.addEventListener(
+      "click",
+      event => {
+        if (event.target === elements.modal) {
+          closeModal();
+        }
+      }
+    );
+
+    document.addEventListener(
+      "keydown",
+      event => {
+        if (event.key === "Escape") {
+          closeModal();
+        }
+      }
+    );
+
+    /* =========================================================
+       START GAME
+       ========================================================= */
+
+    loadState();
+    updateScoreDisplay();
+
+    /*
+      Show instructions automatically the first time.
+    */
+    const hasSeenInstructions =
+      localStorage.getItem(
+        "reflexGameInstructionsSeen"
+      );
+
+    if (!hasSeenInstructions) {
+      setTimeout(() => {
+        openModal();
+
+        localStorage.setItem(
+          "reflexGameInstructionsSeen",
+          "true"
+        );
+      }, 500);
+    }
+  </script>
+
+</body>
+</html>
